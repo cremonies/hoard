@@ -47,6 +47,7 @@ pub mod presence;
 pub mod presets;
 pub mod preview;
 pub mod process_image;
+pub mod retrobat;
 pub mod proclist;
 pub mod restore;
 pub mod roots;

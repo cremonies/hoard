@@ -705,8 +705,9 @@ fn is_switch_title_id(name: &str) -> bool {
 }
 
 /// Does this folder hold anything? The emulator creates one for every title ever
-/// launched, even when nothing was ever saved.
-fn has_any_file(dir: &Path) -> bool {
+/// launched, even when nothing was ever saved. [`crate::retrobat`] asks the same
+/// of a frontend that creates one per system it supports.
+pub fn has_any_file(dir: &Path) -> bool {
     let mut stack = vec![dir.to_path_buf()];
     let mut budget = 64; // suficiente para decidir; no es un recorrido completo
     while let Some(d) = stack.pop() {

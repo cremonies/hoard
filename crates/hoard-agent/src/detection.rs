@@ -49,6 +49,7 @@ use crate::pathexpand::{
     self, expand_path_in_prefix, expand_path_in_prefix_as_user, expand_path_scoped,
     expand_registry_path,
 };
+use crate::retrobat;
 use crate::roots;
 use crate::scoring;
 use crate::shortcuts;
@@ -4487,6 +4488,7 @@ pub fn discover_unattributed_mode(
 
     let mut out = discover_in_roots(walk_roots, store, known_paths, deep);
     add_configured_emulator_saves(&mut out, store, known_paths);
+    add_retrobat_saves(&mut out, os, known_paths);
     out
 }
 
@@ -4579,6 +4581,38 @@ fn add_configured_emulator_saves(
                 "{}'s save folder, from its own configuration",
                 def.display_name
             ),
+            steam_app_id: None,
+        });
+    }
+}
+
+/// The save folders a RetroBat install keeps ([`crate::retrobat`]).
+///
+/// It is the Windows counterpart of the EmuDeck and RetroDECK handling in
+/// [`roots`]: the frontend ships its own copies of the emulators, so every
+/// catalogue template points somewhere they never write and a user who adds
+/// one by hand is given an empty folder box.
+///
+/// The walk is already conservative about what it returns (empty systems and
+/// state folders never come back), so there is nothing to grade here: the
+/// folder name under the system named the emulator, which is as direct as the
+/// configured-folder case above and goes out at the same confidence.
+fn add_retrobat_saves(out: &mut Vec<AttributedSave>, os: Os, known_paths: &HashSet<PathBuf>) {
+    for save in retrobat::save_dirs(os) {
+        let same_folder = |p: &Path| {
+            p.canonicalize()
+                .is_ok_and(|real| paths_overlap(&real, &save.path))
+        };
+        if known_paths.iter().any(|k| same_folder(k)) || out.iter().any(|a| same_folder(&a.path)) {
+            continue;
+        }
+        let display_name = save.display_name();
+        out.push(AttributedSave {
+            slug: save.slug(),
+            reason: format!("{display_name}, from RetroBat's save folder"),
+            display_name,
+            path: save.path,
+            confidence: Confidence::Medium,
             steam_app_id: None,
         });
     }
