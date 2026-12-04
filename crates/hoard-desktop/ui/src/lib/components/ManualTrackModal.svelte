@@ -336,6 +336,13 @@
         // Empty process list ⇒ derive play-detection from the slug (games);
         // emulators always carry at least one (enforced by canSubmit).
         processes: procs.length > 0 ? procs : undefined,
+        // For the same reason the per-title branch above gives: one emulator
+        // writes the saves of every system and every game it runs, so its
+        // executable never identifies WHICH folder is in play. A frontend like
+        // RetroBat keeps one per system, and without this the first of them to
+        // be added vetoes the sync of all the others the moment the emulator
+        // opens, with nobody having touched them.
+        shared_processes: isEmulator,
       });
       onAdded(saved);
       toastSuccess(
